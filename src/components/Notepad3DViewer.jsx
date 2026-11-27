@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { NOTEPADS } from '../data/notepads';
 import { createPaperEdgeTexture, createBumpTexture } from '../utils/textureGenerator';
 import { setupScene } from '../three/setupScene';
-import { buildNotepadMesh } from '../three/notepadFactory';
+import { buildNotepadMesh, createSharedGeometries } from '../three/notepadFactory';
 import { PEN_05MM_STROKE_WIDTH, PEN_COLORS } from '../constants/pen';
 import PenToolbar from './PenToolbar';
 import ViewerControls from './ViewerControls';
@@ -62,10 +62,10 @@ export default function Notepad3DViewer({
       controlledOnToggleWritingMode(val);
     } else {
       setInternalWritingMode(val);
+      if (val && !isOpenCoverRef.current) onToggleCover();
     }
 
     if (val) {
-      if (!isOpenCoverRef.current) onToggleCover();
       targetRotationRef.current = { x: 0.0, y: 0.0 };
     } else {
       targetRotationRef.current = { x: 0.08, y: 0.0 };
@@ -79,16 +79,17 @@ export default function Notepad3DViewer({
     // 1. Setup Three.js scene, camera, lights, renderer
     const { scene, camera, renderer, notepadsGroup, dispose } = setupScene(container);
 
-    // 2. Shared textures
+    // 2. Shared textures & shared geometries (reused across all notepads for minimal allocations)
     const sharedTextures = {
       paperEdgeTex: createPaperEdgeTexture(),
       bumpTex: createBumpTexture(),
     };
+    const sharedGeometries = createSharedGeometries();
 
     // 3. Build 3D Notepad Models
     const SPACING = 6.2;
     const notepadMeshes = NOTEPADS.map((data, index) => {
-      const mesh = buildNotepadMesh(data, index, SPACING, sharedTextures);
+      const mesh = buildNotepadMesh(data, index, SPACING, sharedTextures, sharedGeometries);
       notepadsGroup.add(mesh);
       return mesh;
     });
@@ -174,6 +175,7 @@ export default function Notepad3DViewer({
       touchStartRef.current = { x: e.clientX, y: e.clientY, time: Date.now() };
     };
 
+    let lastCursorCheck = 0;
     const handlePointerMove = (e) => {
       if (isWritingOnPaperRef.current) {
         e.preventDefault();
@@ -197,17 +199,21 @@ export default function Notepad3DViewer({
         return;
       }
 
-      // Dynamic cursor
-      if (isOpenCoverRef.current) {
-        const paperHit = getRaycastHit(e);
-        if (paperHit) {
-          renderer.domElement.style.cursor =
-            isWritingModeRef.current && isEraserRef.current ? 'cell' : 'crosshair';
+      // Throttled dynamic cursor check (~30Hz) - eliminates hundreds of raycast calculations per second
+      const now = performance.now();
+      if (now - lastCursorCheck > 35) {
+        lastCursorCheck = now;
+        if (isOpenCoverRef.current) {
+          const paperHit = getRaycastHit(e);
+          if (paperHit) {
+            renderer.domElement.style.cursor =
+              isWritingModeRef.current && isEraserRef.current ? 'cell' : 'crosshair';
+          } else {
+            renderer.domElement.style.cursor = isWritingModeRef.current ? 'default' : 'grab';
+          }
         } else {
-          renderer.domElement.style.cursor = isWritingModeRef.current ? 'default' : 'grab';
+          renderer.domElement.style.cursor = 'grab';
         }
-      } else {
-        renderer.domElement.style.cursor = 'grab';
       }
 
       if (!isDraggingRef.current) return;
@@ -268,75 +274,94 @@ export default function Notepad3DViewer({
     window.addEventListener('pointerup', handlePointerUp);
     domElement.addEventListener('wheel', handleWheel, { passive: true });
 
-    // 6. Animation Render Loop
+    // 6. Framerate-Independent Animation Render Loop with Dampers
     let animationFrameId;
     const clock = new THREE.Clock();
 
     const animate = () => {
       animationFrameId = requestAnimationFrame(animate);
+      const delta = Math.min(clock.getDelta(), 0.08); // Clamped delta prevents stutter/leaps
       const elapsedTime = clock.getElapsedTime();
 
-      // Carousel horizontal positioning
+      // Framerate-independent carousel horizontal positioning
       const targetGroupX = -activeIndexRef.current * SPACING;
-      notepadsGroup.position.x = THREE.MathUtils.lerp(
+      notepadsGroup.position.x = THREE.MathUtils.damp(
         notepadsGroup.position.x,
         targetGroupX,
-        0.085
+        11.0,
+        delta
       );
 
+      // Auto rotation in radians per second (smooth on both 60Hz and 120Hz ProMotion displays)
       if (autoRotateRef.current && !isDraggingRef.current && !isWritingModeRef.current) {
-        targetRotationRef.current.y += 0.007;
+        targetRotationRef.current.y += 0.45 * delta;
       }
 
-      manualRotationRef.current.x = THREE.MathUtils.lerp(
+      manualRotationRef.current.x = THREE.MathUtils.damp(
         manualRotationRef.current.x,
         targetRotationRef.current.x,
-        0.1
+        14.0,
+        delta
       );
-      manualRotationRef.current.y = THREE.MathUtils.lerp(
+      manualRotationRef.current.y = THREE.MathUtils.damp(
         manualRotationRef.current.y,
         targetRotationRef.current.y,
-        0.1
+        14.0,
+        delta
       );
 
+      const activeIdx = activeIndexRef.current;
+
       notepadMeshes.forEach((mesh, idx) => {
-        const isActive = idx === activeIndexRef.current;
-        const diffFromActive = idx - activeIndexRef.current;
+        const diffFromActive = idx - activeIdx;
+        const absDiff = Math.abs(diffFromActive);
+
+        // Frustum distance culling: completely skip off-screen notepads
+        if (absDiff > 1.8) {
+          if (mesh.visible) mesh.visible = false;
+          return;
+        }
+        if (!mesh.visible) mesh.visible = true;
+
+        const isActive = idx === activeIdx;
         const bob = isWritingModeRef.current ? 0 : Math.sin(elapsedTime * 1.5 + idx) * 0.035;
 
         if (isActive) {
-          mesh.position.y = THREE.MathUtils.lerp(mesh.position.y, bob, 0.1);
-          mesh.position.z = THREE.MathUtils.lerp(mesh.position.z, 0.35, 0.1);
+          mesh.position.y = THREE.MathUtils.damp(mesh.position.y, bob, 10.0, delta);
+          mesh.position.z = THREE.MathUtils.damp(mesh.position.z, 0.35, 10.0, delta);
 
           mesh.rotation.x = manualRotationRef.current.x;
           mesh.rotation.y = manualRotationRef.current.y;
           mesh.rotation.z = 0;
 
           const targetCoverAngle = isOpenCoverRef.current ? -Math.PI * 0.84 : 0;
-          mesh.userData.currentCoverAngle = THREE.MathUtils.lerp(
+          mesh.userData.currentCoverAngle = THREE.MathUtils.damp(
             mesh.userData.currentCoverAngle,
             targetCoverAngle,
-            0.08
+            10.0,
+            delta
           );
           if (mesh.userData.frontCoverHinge) {
             mesh.userData.frontCoverHinge.rotation.x = mesh.userData.currentCoverAngle;
           }
         } else {
-          mesh.position.y = THREE.MathUtils.lerp(mesh.position.y, bob - 0.15, 0.1);
-          mesh.position.z = THREE.MathUtils.lerp(mesh.position.z, -1.2, 0.1);
+          mesh.position.y = THREE.MathUtils.damp(mesh.position.y, bob - 0.15, 10.0, delta);
+          mesh.position.z = THREE.MathUtils.damp(mesh.position.z, -1.2, 10.0, delta);
 
-          mesh.rotation.x = THREE.MathUtils.lerp(mesh.rotation.x, 0.1, 0.08);
-          mesh.rotation.y = THREE.MathUtils.lerp(
+          mesh.rotation.x = THREE.MathUtils.damp(mesh.rotation.x, 0.1, 8.0, delta);
+          mesh.rotation.y = THREE.MathUtils.damp(
             mesh.rotation.y,
             diffFromActive > 0 ? -0.45 : 0.45,
-            0.08
+            8.0,
+            delta
           );
-          mesh.rotation.z = THREE.MathUtils.lerp(mesh.rotation.z, 0, 0.08);
+          mesh.rotation.z = THREE.MathUtils.damp(mesh.rotation.z, 0, 8.0, delta);
 
-          mesh.userData.currentCoverAngle = THREE.MathUtils.lerp(
+          mesh.userData.currentCoverAngle = THREE.MathUtils.damp(
             mesh.userData.currentCoverAngle,
             0,
-            0.15
+            12.0,
+            delta
           );
           if (mesh.userData.frontCoverHinge) {
             mesh.userData.frontCoverHinge.rotation.x = mesh.userData.currentCoverAngle;
@@ -372,7 +397,7 @@ export default function Notepad3DViewer({
   };
 
   return (
-    <div className="relative w-full h-full select-none">
+    <div className="relative w-full h-full select-none transform-gpu">
       <div ref={containerRef} className="w-full h-full" />
 
       {/* 0.5mm Pen Floating Dock */}
@@ -396,7 +421,7 @@ export default function Notepad3DViewer({
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 10 }}
-            transition={{ duration: 0.25 }}
+            transition={{ duration: 0.2 }}
             onClick={() => toggleWritingMode(true)}
             className="absolute bottom-6 left-1/2 -translate-x-1/2 bg-[#1c1c1a]/90 hover:bg-[#1c1c1a] text-white text-[11px] font-mono px-4 py-2 rounded-full cursor-pointer shadow-md backdrop-blur-sm flex items-center gap-2 border border-white/10 z-20 hover:scale-105 transition-all"
           >

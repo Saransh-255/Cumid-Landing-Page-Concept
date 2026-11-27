@@ -16,13 +16,13 @@ export default function ProductInfoCard({
 }) {
   return (
     <div className="w-full max-w-2xl bg-white/40 border border-[#1c1c1a]/10 rounded-2xl p-4 sm:p-5 shadow-sm backdrop-blur-sm">
-      <AnimatePresence mode="wait">
+      <AnimatePresence>
         <motion.div
           key={activeNotepad.id}
-          initial={{ opacity: 0, y: 6 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -6 }}
-          transition={{ duration: 0.22, ease: 'easeOut' }}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.15, ease: 'easeOut' }}
         >
           {/* Header Row: Info on left, Action buttons on right */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">

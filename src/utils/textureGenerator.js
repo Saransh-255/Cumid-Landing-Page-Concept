@@ -104,7 +104,7 @@ export function createCoverTexture(coverImagePath, baseColor = '#8c70b0', width 
   renderPunchedHoles(ctx, width, height);
 
   const texture = new THREE.CanvasTexture(canvas);
-  texture.anisotropy = 16;
+  texture.anisotropy = 4;
   texture.needsUpdate = true;
 
   const img = new Image();
@@ -225,7 +225,7 @@ export function createInsideCoverTexture(notepad, width = 1024, height = 1024) {
   addPaperGrain(ctx, width, height);
 
   const texture = new THREE.CanvasTexture(canvas);
-  texture.anisotropy = 16;
+  texture.anisotropy = 4;
   texture.needsUpdate = true;
   return texture;
 }
@@ -253,7 +253,7 @@ export function createWritablePaperTexture(width = 1024, height = 1024) {
   combinedCtx.drawImage(baseCanvas, 0, 0);
 
   const texture = new THREE.CanvasTexture(combinedCanvas);
-  texture.anisotropy = 16;
+  texture.anisotropy = 4;
   texture.needsUpdate = true;
 
   let strokeCount = 0;

@@ -14,11 +14,24 @@ export const NOTEPAD_DIMENSIONS = {
 };
 
 /**
- * Builds a single 3D top-bound spiral notepad model.
+ * Creates reusable shared geometries for all notepads to minimize GPU allocations and draw calls.
  */
-export function buildNotepadMesh(data, index, spacing, sharedTextures) {
+export function createSharedGeometries() {
+  const { padW, padH, padD, coverThickness } = NOTEPAD_DIMENSIONS;
+  return {
+    paperGeo: new THREE.BoxGeometry(padW * 0.98, padH * 0.98, padD),
+    coverGeo: new THREE.BoxGeometry(padW, padH, coverThickness),
+    ringGeo: new THREE.TorusGeometry(0.20, 0.022, 10, 24),
+  };
+}
+
+/**
+ * Builds a single 3D top-bound spiral notepad model with instanced wire rings.
+ */
+export function buildNotepadMesh(data, index, spacing, sharedTextures, sharedGeometries) {
   const { padW, padH, padD, coverThickness, holeYOffset } = NOTEPAD_DIMENSIONS;
   const { paperEdgeTex, bumpTex } = sharedTextures;
+  const { paperGeo, coverGeo, ringGeo } = sharedGeometries;
 
   const notepadRoot = new THREE.Group();
   notepadRoot.position.x = index * spacing;
@@ -35,7 +48,6 @@ export function buildNotepadMesh(data, index, spacing, sharedTextures) {
   notepadRoot.userData.writablePaper = writablePaper;
 
   // 1. Paper Block (Stacked Sheets)
-  const paperGeo = new THREE.BoxGeometry(padW * 0.98, padH * 0.98, padD);
   const paperEdgeMat = new THREE.MeshStandardMaterial({
     map: paperEdgeTex,
     roughness: 0.2,
@@ -46,7 +58,7 @@ export function buildNotepadMesh(data, index, spacing, sharedTextures) {
     emissiveIntensity: 0.2,
   });
 
-  // Pure flat matte paper rendering: MeshBasicMaterial eliminates all specular glare
+  // Flat matte paper surface (MeshBasicMaterial prevents specular reflection hotspots)
   const paperTopMat = new THREE.MeshBasicMaterial({
     map: writablePaper.texture,
   });
@@ -68,7 +80,6 @@ export function buildNotepadMesh(data, index, spacing, sharedTextures) {
   notepadRoot.userData.paperMesh = paperMesh;
 
   // 2. Back Cover
-  const backCoverGeo = new THREE.BoxGeometry(padW, padH, coverThickness);
   const backCoverMat = new THREE.MeshStandardMaterial({
     color: new THREE.Color(data.baseColor),
     roughness: 0.5,
@@ -76,7 +87,7 @@ export function buildNotepadMesh(data, index, spacing, sharedTextures) {
     bumpMap: bumpTex,
     bumpScale: 0.015,
   });
-  const backCoverMesh = new THREE.Mesh(backCoverGeo, backCoverMat);
+  const backCoverMesh = new THREE.Mesh(coverGeo, backCoverMat);
   backCoverMesh.position.set(0, 0, -padD / 2 - coverThickness / 2);
   backCoverMesh.castShadow = true;
   backCoverMesh.receiveShadow = true;
@@ -86,7 +97,6 @@ export function buildNotepadMesh(data, index, spacing, sharedTextures) {
   const frontCoverHinge = new THREE.Group();
   frontCoverHinge.position.set(0, holeYOffset, padD / 2 + 0.01);
 
-  const frontCoverGeo = new THREE.BoxGeometry(padW, padH, coverThickness);
   const coverFrontMat = new THREE.MeshStandardMaterial({
     map: coverFrontTex,
     roughness: 0.42,
@@ -117,7 +127,7 @@ export function buildNotepadMesh(data, index, spacing, sharedTextures) {
     coverBackMat,  // -Z: Inside Ex Libris bookplate
   ];
 
-  const frontCoverMesh = new THREE.Mesh(frontCoverGeo, frontMaterials);
+  const frontCoverMesh = new THREE.Mesh(coverGeo, frontMaterials);
   frontCoverMesh.position.set(0, -holeYOffset, coverThickness / 2);
   frontCoverMesh.castShadow = true;
   frontCoverMesh.receiveShadow = true;
@@ -126,7 +136,7 @@ export function buildNotepadMesh(data, index, spacing, sharedTextures) {
   notepadRoot.add(frontCoverHinge);
   notepadRoot.userData.frontCoverHinge = frontCoverHinge;
 
-  // 4. 11 Spiral Wire Rings
+  // 4. 11 Spiral Wire Rings - InstancedMesh reduces 11 draw calls to 1!
   const ringCount = 11;
   const marginX = padW * 0.13;
   const availableWidth = padW - marginX * 2;
@@ -139,15 +149,17 @@ export function buildNotepadMesh(data, index, spacing, sharedTextures) {
     metalness: 0.85,
   });
 
+  const instancedRings = new THREE.InstancedMesh(ringGeo, ringMat, ringCount);
+  const dummy = new THREE.Object3D();
+
   for (let r = 0; r < ringCount; r++) {
-    const ringGeo = new THREE.TorusGeometry(0.20, 0.022, 12, 32);
-    const ringMesh = new THREE.Mesh(ringGeo, ringMat);
-    ringMesh.position.set(startX + r * ringSpacing, holeYOffset + 0.02, 0);
-    ringMesh.rotation.y = Math.PI / 2;
-    ringMesh.rotation.x = 0.08;
-    ringMesh.castShadow = true;
-    notepadRoot.add(ringMesh);
+    dummy.position.set(startX + r * ringSpacing, holeYOffset + 0.02, 0);
+    dummy.rotation.set(0.08, Math.PI / 2, 0);
+    dummy.updateMatrix();
+    instancedRings.setMatrixAt(r, dummy.matrix);
   }
+  instancedRings.instanceMatrix.needsUpdate = true;
+  notepadRoot.add(instancedRings);
 
   return notepadRoot;
 }
