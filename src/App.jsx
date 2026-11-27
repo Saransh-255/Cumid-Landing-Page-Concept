@@ -1,11 +1,12 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { NOTEPADS } from './data/notepads';
 import Navbar from './components/Navbar';
+import WelcomeHeadline from './components/WelcomeHeadline';
 import Notepad3DViewer from './components/Notepad3DViewer';
 import ProductInfoCard from './components/ProductInfoCard';
 import confetti from 'canvas-confetti';
-import { ChevronLeft, ChevronRight, ArrowRight } from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { motion } from 'framer-motion';
 
 export default function App() {
   const [hasEntered, setHasEntered] = useState(false);
@@ -17,6 +18,11 @@ export default function App() {
   const [preorderedName, setPreorderedName] = useState(null);
 
   const activeNotepad = NOTEPADS[activeIndex];
+
+  // Memoized enter handler so WelcomeHeadline never re-renders on activeIndex change
+  const handleEnter = useCallback(() => {
+    setHasEntered(true);
+  }, []);
 
   // Helper to toggle cover and ensure writing mode is off when closed
   const handleToggleCover = () => {
@@ -86,76 +92,9 @@ export default function App() {
           Smoothly Transitioning Editorial Typography:
           - Initial Welcome state: centered prominently on screen with primary "Preorder your diary" CTA button.
           - Entered 3D Carousel state: glides smoothly to middle-left behind the 3D renders.
-          - Uses Framer Motion animate props (x, y, left, top) to prevent Tailwind transform resets.
+          - Wrapped in React.memo and isolated from activeIndex, so it is 100% frozen once entered.
         */}
-        <motion.div
-          animate={{
-            left: hasEntered ? 'clamp(1.25rem, 3.5vw, 3.5rem)' : '50%',
-            x: hasEntered ? 0 : '-50%',
-            top: hasEntered ? '42%' : '44%',
-            y: '-50%',
-            zIndex: hasEntered ? 0 : 20,
-          }}
-          transition={{
-            duration: 0.85,
-            ease: [0.16, 1, 0.3, 1],
-          }}
-          className={`absolute select-none w-full px-6 flex flex-col items-start ${
-            hasEntered
-              ? 'pointer-events-none max-w-sm sm:max-w-md md:max-w-lg lg:max-w-xl'
-              : 'pointer-events-auto max-w-lg sm:max-w-xl'
-          }`}
-        >
-          <motion.p
-            animate={{
-              fontSize: hasEntered ? '0.75rem' : '0.8125rem',
-              letterSpacing: '0.25em',
-            }}
-            transition={{ duration: 0.7 }}
-            className="font-mono uppercase text-[#544169] font-medium mb-1.5 sm:mb-2.5"
-          >
-            POCKET DIARIES BY CUMID
-          </motion.p>
-
-          <motion.h1
-            animate={{
-              fontSize: hasEntered ? 'clamp(2.25rem, 4.5vw, 3.85rem)' : 'clamp(2.75rem, 6vw, 5.25rem)',
-              lineHeight: 1.04,
-            }}
-            transition={{ duration: 0.75, ease: [0.16, 1, 0.3, 1] }}
-            className="font-bold tracking-tight text-[#1c1c1a]"
-          >
-            Small diaries.
-          </motion.h1>
-
-          <motion.h2
-            animate={{
-              fontSize: hasEntered ? 'clamp(2.25rem, 4.5vw, 3.85rem)' : 'clamp(2.75rem, 6vw, 5.25rem)',
-              lineHeight: 1.07,
-            }}
-            transition={{ duration: 0.75, ease: [0.16, 1, 0.3, 1] }}
-            className="font-editorial italic text-[#422c59] mt-0.5 sm:mt-1.5"
-          >
-            A little more you.
-          </motion.h2>
-
-          {/* Welcome Primary CTA Button */}
-          <AnimatePresence>
-            {!hasEntered && (
-              <motion.button
-                initial={{ opacity: 0, y: 15 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -10, scale: 0.95 }}
-                transition={{ duration: 0.35, ease: 'easeOut' }}
-                onClick={() => setHasEntered(true)}
-                className="mt-8 sm:mt-10 px-8 py-4 rounded-full bg-[#1c1c1a] hover:bg-[#333330] text-[#f7f4ee] text-xs sm:text-sm font-mono uppercase tracking-widest flex items-center gap-3 transition-all shadow-xl hover:scale-105 active:scale-95 cursor-pointer pointer-events-auto"
-              >
-                <span>Preorder your diary</span>
-                <ArrowRight className="w-4 h-4" />
-              </motion.button>
-            )}
-          </AnimatePresence>
-        </motion.div>
+        <WelcomeHeadline hasEntered={hasEntered} onEnter={handleEnter} />
 
         {/* 3D Notepad Viewport: pre-rendered for instant 120fps entry without shader compilation hitch */}
         <motion.div
