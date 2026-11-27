@@ -142,6 +142,7 @@ export default function App() {
             activeNotepad={activeNotepad}
             isExpanded={isExpanded}
             onToggleExpand={() => setIsExpanded((prev) => !prev)}
+            isOpenCover={isOpenCover}
             isWritingMode={isWritingMode}
             onToggleWritingMode={() => {
               setIsWritingMode((prev) => {

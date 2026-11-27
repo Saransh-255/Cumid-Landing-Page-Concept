@@ -44,19 +44,21 @@ export default function ViewerControls({
 
       {/* Bottom-Middle Primary Actions: Take a note & Flip Open */}
       <div className="absolute bottom-5 sm:bottom-6 left-1/2 -translate-x-1/2 flex items-center gap-2.5 z-20">
-        {/* Take a note button */}
-        <button
-          onClick={onToggleWritingMode}
-          className={`flex items-center gap-2 px-4 py-2 rounded-full text-xs font-mono uppercase tracking-wider transition-all border shadow-sm backdrop-blur-sm ${
-            isWritingMode
-              ? 'bg-[#1c1c1a] text-[#f7f4ee] border-[#1c1c1a]'
-              : 'bg-white/85 text-[#1c1c1a] border-[#1c1c1a]/15 hover:bg-white hover:border-[#1c1c1a]/40 hover:scale-105 active:scale-95'
-          }`}
-          title="Take a note on notepad"
-        >
-          <Pen className="w-3.5 h-3.5" />
-          <span>{isWritingMode ? 'Pen Active' : 'Take a note'}</span>
-        </button>
+        {/* Take a note button: ONLY visible when notepad is open */}
+        {isOpenCover && (
+          <button
+            onClick={onToggleWritingMode}
+            className={`flex items-center gap-2 px-4 py-2 rounded-full text-xs font-mono uppercase tracking-wider transition-all border shadow-sm backdrop-blur-sm ${
+              isWritingMode
+                ? 'bg-[#1c1c1a] text-[#f7f4ee] border-[#1c1c1a]'
+                : 'bg-white/85 text-[#1c1c1a] border-[#1c1c1a]/15 hover:bg-white hover:border-[#1c1c1a]/40 hover:scale-105 active:scale-95'
+            }`}
+            title="Take a note on notepad"
+          >
+            <Pen className="w-3.5 h-3.5" />
+            <span>{isWritingMode ? 'Pen Active' : 'Take a note'}</span>
+          </button>
+        )}
 
         {/* Flip Cover Open / Close */}
         <button
