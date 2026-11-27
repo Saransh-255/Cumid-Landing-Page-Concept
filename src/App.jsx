@@ -96,15 +96,16 @@ export default function App() {
         */}
         <WelcomeHeadline hasEntered={hasEntered} onEnter={handleEnter} />
 
-        {/* 3D Notepad Viewport: pre-rendered for instant 120fps entry without shader compilation hitch */}
+        {/* 3D Notepad Viewport: transitions up from below screen boundary upon entering */}
         <motion.div
           initial={false}
           animate={{
+            y: hasEntered ? 0 : '100vh',
             opacity: hasEntered ? 1 : 0,
-            scale: hasEntered ? 1 : 0.94,
+            scale: hasEntered ? 1 : 0.98,
             pointerEvents: hasEntered ? 'auto' : 'none',
           }}
-          transition={{ duration: 0.85, ease: [0.16, 1, 0.3, 1], delay: 0.08 }}
+          transition={{ duration: 0.95, ease: [0.16, 1, 0.3, 1] }}
           className="w-full h-full"
         >
           <Notepad3DViewer
@@ -124,15 +125,15 @@ export default function App() {
         </motion.div>
       </main>
 
-      {/* Bottom Minimal Footer & Controls: Slides into view upon entering */}
+      {/* Bottom Minimal Footer & Controls: Transitions up from below screen boundary */}
       <motion.footer
         initial={false}
         animate={{
           opacity: hasEntered ? 1 : 0,
-          y: hasEntered ? 0 : 25,
+          y: hasEntered ? 0 : '100vh',
           pointerEvents: hasEntered ? 'auto' : 'none',
         }}
-        transition={{ duration: 0.6, ease: 'easeOut', delay: 0.2 }}
+        transition={{ duration: 0.95, ease: [0.16, 1, 0.3, 1], delay: 0.04 }}
         className="w-full px-6 sm:px-12 py-4 sm:py-5 border-t border-[#1c1c1a]/10 bg-transparent z-30"
       >
         <div className="max-w-7xl mx-auto flex flex-col lg:flex-row items-start lg:items-end justify-between gap-4">
