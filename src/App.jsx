@@ -85,42 +85,56 @@ export default function App() {
         {/*
           Smoothly Transitioning Editorial Typography:
           - Initial Welcome state: centered prominently on screen with primary "Preorder your diary" CTA button.
-          - Entered 3D Carousel state: glides smoothly to middle-left behind the 3D renders (transform-gpu).
+          - Entered 3D Carousel state: glides smoothly to middle-left behind the 3D renders.
+          - Uses Framer Motion animate props (x, y, left, top) to prevent Tailwind transform resets.
         */}
         <motion.div
-          layout
-          transition={{
-            layout: { duration: 0.85, ease: [0.16, 1, 0.3, 1] },
+          animate={{
+            left: hasEntered ? 'clamp(1.25rem, 3.5vw, 3.5rem)' : '50%',
+            x: hasEntered ? 0 : '-50%',
+            top: hasEntered ? '42%' : '44%',
+            y: '-50%',
+            zIndex: hasEntered ? 0 : 20,
           }}
-          className={
+          transition={{
+            duration: 0.85,
+            ease: [0.16, 1, 0.3, 1],
+          }}
+          className={`absolute select-none w-full px-6 flex flex-col items-start ${
             hasEntered
-              ? 'absolute left-6 sm:left-10 md:left-12 lg:left-14 xl:left-20 top-[42%] -translate-y-1/2 z-0 pointer-events-none select-none max-w-sm sm:max-w-md md:max-w-lg lg:max-w-xl'
-              : 'absolute left-1/2 top-[44%] -translate-x-1/2 -translate-y-1/2 z-20 select-none max-w-lg sm:max-w-xl w-full px-6 flex flex-col items-start'
-          }
+              ? 'pointer-events-none max-w-sm sm:max-w-md md:max-w-lg lg:max-w-xl'
+              : 'pointer-events-auto max-w-lg sm:max-w-xl'
+          }`}
         >
           <motion.p
-            layout="position"
-            className="text-[11px] sm:text-xs md:text-sm font-mono tracking-[0.25em] uppercase text-[#544169] font-medium mb-1.5 sm:mb-2.5"
+            animate={{
+              fontSize: hasEntered ? '0.75rem' : '0.8125rem',
+              letterSpacing: '0.25em',
+            }}
+            transition={{ duration: 0.7 }}
+            className="font-mono uppercase text-[#544169] font-medium mb-1.5 sm:mb-2.5"
           >
             POCKET DIARIES BY CUMID
           </motion.p>
+
           <motion.h1
-            layout="position"
-            className={
-              hasEntered
-                ? 'text-4xl sm:text-5xl md:text-6xl lg:text-[4.5rem] font-bold tracking-tight text-[#1c1c1a] leading-[1.05]'
-                : 'text-5xl sm:text-6xl md:text-7xl lg:text-[5.5rem] font-bold tracking-tight text-[#1c1c1a] leading-[1.03]'
-            }
+            animate={{
+              fontSize: hasEntered ? 'clamp(2.25rem, 4.5vw, 3.85rem)' : 'clamp(2.75rem, 6vw, 5.25rem)',
+              lineHeight: 1.04,
+            }}
+            transition={{ duration: 0.75, ease: [0.16, 1, 0.3, 1] }}
+            className="font-bold tracking-tight text-[#1c1c1a]"
           >
             Small diaries.
           </motion.h1>
+
           <motion.h2
-            layout="position"
-            className={
-              hasEntered
-                ? 'font-editorial italic text-4xl sm:text-5xl md:text-6xl lg:text-[4.5rem] text-[#422c59] leading-[1.08] mt-0.5 sm:mt-1'
-                : 'font-editorial italic text-5xl sm:text-6xl md:text-7xl lg:text-[5.5rem] text-[#422c59] leading-[1.05] mt-1 sm:mt-2'
-            }
+            animate={{
+              fontSize: hasEntered ? 'clamp(2.25rem, 4.5vw, 3.85rem)' : 'clamp(2.75rem, 6vw, 5.25rem)',
+              lineHeight: 1.07,
+            }}
+            transition={{ duration: 0.75, ease: [0.16, 1, 0.3, 1] }}
+            className="font-editorial italic text-[#422c59] mt-0.5 sm:mt-1.5"
           >
             A little more you.
           </motion.h2>
