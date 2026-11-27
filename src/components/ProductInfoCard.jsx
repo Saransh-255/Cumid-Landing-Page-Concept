@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ChevronDown, ArrowUpRight, CheckCircle2 } from 'lucide-react';
+import { ChevronUp, ArrowUpRight, CheckCircle2 } from 'lucide-react';
 
 /**
  * Bottom expandable product info card: Title, description, pricing details, and preorder CTA.
@@ -66,7 +66,7 @@ export default function ProductInfoCard({
                   animate={{ rotate: isExpanded ? 180 : 0 }}
                   transition={{ duration: 0.2 }}
                 >
-                  <ChevronDown className="w-3.5 h-3.5" />
+                  <ChevronUp className="w-3.5 h-3.5" />
                 </motion.span>
               </button>
             </div>
