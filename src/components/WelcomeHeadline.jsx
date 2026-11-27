@@ -2,46 +2,21 @@ import React, { memo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowRight } from 'lucide-react';
 
-const headlineVariants = {
-  welcome: {
-    left: '50%',
-    x: '-50%',
-    top: '44vh',
-    y: '-50%',
-    zIndex: 20,
-    transition: {
-      duration: 0.85,
-      ease: [0.16, 1, 0.3, 1],
-    },
-  },
-  entered: {
-    left: 'clamp(20px, 3.5vw, 48px)',
-    x: '0%',
-    top: '40vh',
-    y: '-50%',
-    zIndex: 0,
-    transition: {
-      duration: 0.85,
-      ease: [0.16, 1, 0.3, 1],
-    },
-  },
-};
-
 /**
  * Editorial Headline Component.
- * - Anchored to viewport coordinates (top: 40vh) so it is 100% frozen in place when switching notepads.
- * - Memoized to prevent any re-render when carousel state changes.
+ * Statically placed on the middle-left with zero entering transition or movement.
  */
 const WelcomeHeadline = memo(function WelcomeHeadline({ hasEntered, onEnter }) {
   return (
-    <motion.div
-      variants={headlineVariants}
-      initial={hasEntered ? 'entered' : 'welcome'}
-      animate={hasEntered ? 'entered' : 'welcome'}
-      className={`absolute select-none w-full px-6 flex flex-col items-start ${
-        hasEntered
-          ? 'pointer-events-none max-w-sm sm:max-w-md md:max-w-lg lg:max-w-xl'
-          : 'pointer-events-auto max-w-lg sm:max-w-xl'
+    <div
+      style={{
+        left: 'clamp(20px, 3.5vw, 48px)',
+        top: '40vh',
+        transform: 'translateY(-50%)',
+        zIndex: hasEntered ? 0 : 20,
+      }}
+      className={`absolute select-none w-full px-6 flex flex-col items-start max-w-sm sm:max-w-md md:max-w-lg lg:max-w-xl ${
+        hasEntered ? 'pointer-events-none' : 'pointer-events-auto'
       }`}
     >
       <p className="text-[11px] sm:text-xs md:text-sm font-mono tracking-[0.25em] uppercase text-[#544169] font-medium mb-1.5 sm:mb-2.5">
@@ -63,7 +38,7 @@ const WelcomeHeadline = memo(function WelcomeHeadline({ hasEntered, onEnter }) {
             initial={{ opacity: 0, y: 15 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -10, scale: 0.95 }}
-            transition={{ duration: 0.35, ease: 'easeOut' }}
+            transition={{ duration: 0.3, ease: 'easeOut' }}
             onClick={onEnter}
             className="mt-8 sm:mt-10 px-8 py-4 rounded-full bg-[#1c1c1a] hover:bg-[#333330] text-[#f7f4ee] text-xs sm:text-sm font-mono uppercase tracking-widest flex items-center gap-3 transition-all shadow-xl hover:scale-105 active:scale-95 cursor-pointer pointer-events-auto"
           >
@@ -72,7 +47,7 @@ const WelcomeHeadline = memo(function WelcomeHeadline({ hasEntered, onEnter }) {
           </motion.button>
         )}
       </AnimatePresence>
-    </motion.div>
+    </div>
   );
 });
 
