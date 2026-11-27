@@ -4,9 +4,11 @@ import Navbar from './components/Navbar';
 import Notepad3DViewer from './components/Notepad3DViewer';
 import ProductInfoCard from './components/ProductInfoCard';
 import confetti from 'canvas-confetti';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight, ArrowRight } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
 
 export default function App() {
+  const [hasEntered, setHasEntered] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
   const [isOpenCover, setIsOpenCover] = useState(false);
   const [autoRotate, setAutoRotate] = useState(false);
@@ -34,11 +36,19 @@ export default function App() {
     }
   }, [isOpenCover]);
 
-  // Global keyboard shortcuts (Left/Right arrows for carousel, Spacebar to flip cover)
+  // Global keyboard shortcuts (Left/Right arrows for carousel, Spacebar to flip cover, Enter to start)
   useEffect(() => {
     const handleKeyDown = (e) => {
       // Do not intercept if user is typing in any input field
       if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+
+      if (!hasEntered) {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          setHasEntered(true);
+        }
+        return;
+      }
 
       if (e.key === 'ArrowRight') {
         setActiveIndex((prev) => Math.min(NOTEPADS.length - 1, prev + 1));
@@ -52,7 +62,7 @@ export default function App() {
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, []);
+  }, [hasEntered]);
 
   const handlePreorder = () => {
     confetti({
@@ -67,42 +77,111 @@ export default function App() {
 
   return (
     <div className="h-screen w-screen overflow-hidden bg-[#f7f4ee] text-[#1c1c1a] flex flex-col justify-between relative select-none">
-      {/* Top Minimal Navbar */}
-      <Navbar />
+      {/* Top Navbar: Brand logo & name always visible, nav links slide in when entered */}
+      <Navbar hasEntered={hasEntered} onLogoClick={() => setHasEntered(false)} />
 
-      {/* Center 3D Notepad Model (Focus of the Page) with Editorial Background Typography */}
+      {/* Main Stage: Welcome Hero & 3D Carousel Viewport */}
       <main className="flex-1 w-full relative min-h-0 flex items-center justify-center overflow-hidden">
-        {/* Large Editorial Headline behind 3D render (Middle-Left) */}
-        <div className="absolute left-6 sm:left-10 md:left-12 lg:left-14 xl:left-20 top-[42%] -translate-y-1/2 z-0 pointer-events-none select-none max-w-sm sm:max-w-md md:max-w-lg lg:max-w-xl">
-          <p className="text-[11px] sm:text-xs md:text-sm font-mono tracking-[0.25em] uppercase text-[#544169] font-medium mb-1 sm:mb-2">
-            POCKET DIARIES BY CUMID
-          </p>
-          <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-[4.5rem] font-bold tracking-tight text-[#1c1c1a] leading-[1.05]">
-            Small diaries.
-          </h1>
-          <h2 className="font-editorial italic text-4xl sm:text-5xl md:text-6xl lg:text-[4.5rem] text-[#422c59] leading-[1.08] mt-0.5 sm:mt-1">
-            A little more you.
-          </h2>
-        </div>
-
-        <Notepad3DViewer
-          activeIndex={activeIndex}
-          onSelectIndex={setActiveIndex}
-          isOpenCover={isOpenCover}
-          onToggleCover={handleToggleCover}
-          autoRotate={autoRotate}
-          onToggleAutoRotate={() => setAutoRotate((prev) => !prev)}
-          isWritingMode={isWritingMode}
-          onToggleWritingMode={(val) => {
-            const nextVal = typeof val === 'boolean' ? val : !isWritingMode;
-            setIsWritingMode(nextVal);
-            if (nextVal) setIsOpenCover(true);
+        {/*
+          Smoothly Transitioning Editorial Typography:
+          - Initial Welcome state: centered prominently on screen with primary "Preorder your diary" CTA button.
+          - Entered 3D Carousel state: glides smoothly to middle-left behind the 3D renders (transform-gpu).
+        */}
+        <motion.div
+          layout
+          transition={{
+            layout: { duration: 0.85, ease: [0.16, 1, 0.3, 1] },
           }}
-        />
+          className={
+            hasEntered
+              ? 'absolute left-6 sm:left-10 md:left-12 lg:left-14 xl:left-20 top-[42%] -translate-y-1/2 z-0 pointer-events-none select-none max-w-sm sm:max-w-md md:max-w-lg lg:max-w-xl'
+              : 'absolute left-1/2 top-[44%] -translate-x-1/2 -translate-y-1/2 z-20 select-none max-w-lg sm:max-w-xl w-full px-6 flex flex-col items-start'
+          }
+        >
+          <motion.p
+            layout="position"
+            className="text-[11px] sm:text-xs md:text-sm font-mono tracking-[0.25em] uppercase text-[#544169] font-medium mb-1.5 sm:mb-2.5"
+          >
+            POCKET DIARIES BY CUMID
+          </motion.p>
+          <motion.h1
+            layout="position"
+            className={
+              hasEntered
+                ? 'text-4xl sm:text-5xl md:text-6xl lg:text-[4.5rem] font-bold tracking-tight text-[#1c1c1a] leading-[1.05]'
+                : 'text-5xl sm:text-6xl md:text-7xl lg:text-[5.5rem] font-bold tracking-tight text-[#1c1c1a] leading-[1.03]'
+            }
+          >
+            Small diaries.
+          </motion.h1>
+          <motion.h2
+            layout="position"
+            className={
+              hasEntered
+                ? 'font-editorial italic text-4xl sm:text-5xl md:text-6xl lg:text-[4.5rem] text-[#422c59] leading-[1.08] mt-0.5 sm:mt-1'
+                : 'font-editorial italic text-5xl sm:text-6xl md:text-7xl lg:text-[5.5rem] text-[#422c59] leading-[1.05] mt-1 sm:mt-2'
+            }
+          >
+            A little more you.
+          </motion.h2>
+
+          {/* Welcome Primary CTA Button */}
+          <AnimatePresence>
+            {!hasEntered && (
+              <motion.button
+                initial={{ opacity: 0, y: 15 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -10, scale: 0.95 }}
+                transition={{ duration: 0.35, ease: 'easeOut' }}
+                onClick={() => setHasEntered(true)}
+                className="mt-8 sm:mt-10 px-8 py-4 rounded-full bg-[#1c1c1a] hover:bg-[#333330] text-[#f7f4ee] text-xs sm:text-sm font-mono uppercase tracking-widest flex items-center gap-3 transition-all shadow-xl hover:scale-105 active:scale-95 cursor-pointer pointer-events-auto"
+              >
+                <span>Preorder your diary</span>
+                <ArrowRight className="w-4 h-4" />
+              </motion.button>
+            )}
+          </AnimatePresence>
+        </motion.div>
+
+        {/* 3D Notepad Viewport: pre-rendered for instant 120fps entry without shader compilation hitch */}
+        <motion.div
+          initial={false}
+          animate={{
+            opacity: hasEntered ? 1 : 0,
+            scale: hasEntered ? 1 : 0.94,
+            pointerEvents: hasEntered ? 'auto' : 'none',
+          }}
+          transition={{ duration: 0.85, ease: [0.16, 1, 0.3, 1], delay: 0.08 }}
+          className="w-full h-full"
+        >
+          <Notepad3DViewer
+            activeIndex={activeIndex}
+            onSelectIndex={setActiveIndex}
+            isOpenCover={isOpenCover}
+            onToggleCover={handleToggleCover}
+            autoRotate={autoRotate}
+            onToggleAutoRotate={() => setAutoRotate((prev) => !prev)}
+            isWritingMode={isWritingMode}
+            onToggleWritingMode={(val) => {
+              const nextVal = typeof val === 'boolean' ? val : !isWritingMode;
+              setIsWritingMode(nextVal);
+              if (nextVal) setIsOpenCover(true);
+            }}
+          />
+        </motion.div>
       </main>
 
-      {/* Bottom Minimal Footer & Controls */}
-      <footer className="w-full px-6 sm:px-12 py-4 sm:py-5 border-t border-[#1c1c1a]/10 bg-transparent z-30">
+      {/* Bottom Minimal Footer & Controls: Slides into view upon entering */}
+      <motion.footer
+        initial={false}
+        animate={{
+          opacity: hasEntered ? 1 : 0,
+          y: hasEntered ? 0 : 25,
+          pointerEvents: hasEntered ? 'auto' : 'none',
+        }}
+        transition={{ duration: 0.6, ease: 'easeOut', delay: 0.2 }}
+        className="w-full px-6 sm:px-12 py-4 sm:py-5 border-t border-[#1c1c1a]/10 bg-transparent z-30"
+      >
         <div className="max-w-7xl mx-auto flex flex-col lg:flex-row items-start lg:items-end justify-between gap-4">
           {/* Modular Product Info & Preorder Card */}
           <ProductInfoCard
@@ -142,7 +221,7 @@ export default function App() {
             </div>
           </div>
         </div>
-      </footer>
+      </motion.footer>
     </div>
   );
 }
