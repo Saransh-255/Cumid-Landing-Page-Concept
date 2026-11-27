@@ -134,50 +134,37 @@ export default function Notepad3DViewer({
 
     // 5. Interaction Handlers
     const handlePointerDown = (e) => {
-      const paperHit = getRaycastHit(e);
+      // ONLY allow drawing if "Pen Active" is explicitly enabled and cover is open
+      if (isWritingModeRef.current && isOpenCoverRef.current) {
+        const paperHit = getRaycastHit(e);
+        if (paperHit) {
+          e.preventDefault();
+          isWritingOnPaperRef.current = true;
+          isDraggingRef.current = false;
+          lastDrawPointRef.current = { x: paperHit.canvasX, y: paperHit.canvasY };
 
-      if (isWritingModeRef.current && isOpenCoverRef.current && paperHit) {
-        e.preventDefault();
-        isWritingOnPaperRef.current = true;
-        isDraggingRef.current = false;
-        lastDrawPointRef.current = { x: paperHit.canvasX, y: paperHit.canvasY };
-
-        if (isEraserRef.current) {
-          paperHit.writablePaper.eraseSegment(
-            paperHit.canvasX,
-            paperHit.canvasY,
-            paperHit.canvasX,
-            paperHit.canvasY,
-            32
-          );
-        } else {
-          paperHit.writablePaper.drawDot(
-            paperHit.canvasX,
-            paperHit.canvasY,
-            penColorRef.current,
-            PEN_05MM_STROKE_WIDTH
-          );
+          if (isEraserRef.current) {
+            paperHit.writablePaper.eraseSegment(
+              paperHit.canvasX,
+              paperHit.canvasY,
+              paperHit.canvasX,
+              paperHit.canvasY,
+              32
+            );
+          } else {
+            paperHit.writablePaper.drawDot(
+              paperHit.canvasX,
+              paperHit.canvasY,
+              penColorRef.current,
+              PEN_05MM_STROKE_WIDTH
+            );
+          }
+          setHasWritten(true);
+          return;
         }
-        setHasWritten(true);
-        return;
       }
 
-      if (!isWritingModeRef.current && isOpenCoverRef.current && paperHit) {
-        e.preventDefault();
-        toggleWritingMode(true);
-        isWritingOnPaperRef.current = true;
-        isDraggingRef.current = false;
-        lastDrawPointRef.current = { x: paperHit.canvasX, y: paperHit.canvasY };
-        paperHit.writablePaper.drawDot(
-          paperHit.canvasX,
-          paperHit.canvasY,
-          penColorRef.current,
-          PEN_05MM_STROKE_WIDTH
-        );
-        setHasWritten(true);
-        return;
-      }
-
+      // If Pen Active is NOT enabled, dragging on the page orbits/interacts with the 3D model
       isDraggingRef.current = true;
       isWritingOnPaperRef.current = false;
       previousPointerPosRef.current = { x: e.clientX, y: e.clientY };
@@ -212,16 +199,15 @@ export default function Notepad3DViewer({
       const now = performance.now();
       if (now - lastCursorCheck > 35) {
         lastCursorCheck = now;
-        if (isOpenCoverRef.current) {
+        if (isWritingModeRef.current && isOpenCoverRef.current) {
           const paperHit = getRaycastHit(e);
           if (paperHit) {
-            renderer.domElement.style.cursor =
-              isWritingModeRef.current && isEraserRef.current ? 'cell' : 'crosshair';
+            renderer.domElement.style.cursor = isEraserRef.current ? 'cell' : 'crosshair';
           } else {
-            renderer.domElement.style.cursor = isWritingModeRef.current ? 'default' : 'grab';
+            renderer.domElement.style.cursor = 'default';
           }
         } else {
-          renderer.domElement.style.cursor = 'grab';
+          renderer.domElement.style.cursor = isDraggingRef.current ? 'grabbing' : 'grab';
         }
       }
 
