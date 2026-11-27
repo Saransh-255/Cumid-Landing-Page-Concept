@@ -8,7 +8,6 @@ import { PEN_05MM_STROKE_WIDTH, PEN_COLORS } from '../constants/pen';
 import PenToolbar from './PenToolbar';
 import ViewerControls from './ViewerControls';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
 
 export default function Notepad3DViewer({
   activeIndex,
@@ -37,8 +36,6 @@ export default function Notepad3DViewer({
   const [isEraser, setIsEraser] = useState(false);
   const isEraserRef = useRef(isEraser);
   isEraserRef.current = isEraser;
-
-  const [hasWritten, setHasWritten] = useState(false);
 
   // Interaction refs
   const isDraggingRef = useRef(false);
@@ -159,7 +156,6 @@ export default function Notepad3DViewer({
               PEN_05MM_STROKE_WIDTH
             );
           }
-          setHasWritten(true);
           return;
         }
       }
@@ -387,7 +383,6 @@ export default function Notepad3DViewer({
     const activeMesh = notepadMeshesRef.current[activeIndex];
     if (activeMesh?.userData?.writablePaper) {
       activeMesh.userData.writablePaper.clear();
-      setHasWritten(false);
     }
   };
 
@@ -408,22 +403,6 @@ export default function Notepad3DViewer({
         onClearPage={handleClearPage}
         onCloseWriting={() => toggleWritingMode(false)}
       />
-
-      {/* Hint Tooltip (No spinning icon) */}
-      <AnimatePresence>
-        {isOpenCover && !hasWritten && !isWritingMode && (
-          <motion.div
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 10 }}
-            transition={{ duration: 0.2 }}
-            onClick={() => toggleWritingMode(true)}
-            className="absolute bottom-20 left-1/2 -translate-x-1/2 bg-[#1c1c1a]/90 hover:bg-[#1c1c1a] text-white text-[11px] font-mono px-4 py-2 rounded-full cursor-pointer shadow-md backdrop-blur-sm border border-white/10 z-20 hover:scale-105 transition-all"
-          >
-            <span>Click to test writing with 0.5mm pen</span>
-          </motion.div>
-        )}
-      </AnimatePresence>
 
       {/* Top-Right 3D Controls */}
       <ViewerControls
