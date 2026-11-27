@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ChevronDown, ArrowUpRight, CheckCircle2, Pen } from 'lucide-react';
+import { ChevronDown, ArrowUpRight, CheckCircle2 } from 'lucide-react';
 
 /**
  * Bottom expandable product info card: Title, description, pricing details, and preorder CTA.
@@ -9,9 +9,6 @@ export default function ProductInfoCard({
   activeNotepad,
   isExpanded,
   onToggleExpand,
-  isOpenCover,
-  isWritingMode,
-  onToggleWritingMode,
   onPreorder,
   preorderedName,
 }) {
@@ -55,21 +52,6 @@ export default function ProductInfoCard({
 
             {/* Action Buttons */}
             <div className="flex-shrink-0 self-start sm:self-center flex items-center gap-2">
-              {isOpenCover && (
-                <button
-                  onClick={onToggleWritingMode}
-                  className={`px-3 py-2 rounded-xl text-xs font-medium tracking-wide flex items-center gap-1.5 transition-all shadow-sm active:scale-95 border ${
-                    isWritingMode
-                      ? 'bg-[#1c1c1a] text-[#f7f4ee] border-[#1c1c1a]'
-                      : 'bg-white text-[#1c1c1a] border-[#1c1c1a]/15 hover:bg-white/90'
-                  }`}
-                  title="Write on notepad with 0.5mm pen"
-                >
-                  <Pen className="w-3.5 h-3.5" />
-                  <span>{isWritingMode ? 'Pen Active' : 'Take a note'}</span>
-                </button>
-              )}
-
               <button
                 onClick={onToggleExpand}
                 className={`px-4 py-2 rounded-xl text-xs font-medium tracking-wide flex items-center gap-2 transition-all shadow-sm active:scale-95 ${

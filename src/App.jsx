@@ -142,15 +142,6 @@ export default function App() {
             activeNotepad={activeNotepad}
             isExpanded={isExpanded}
             onToggleExpand={() => setIsExpanded((prev) => !prev)}
-            isOpenCover={isOpenCover}
-            isWritingMode={isWritingMode}
-            onToggleWritingMode={() => {
-              setIsWritingMode((prev) => {
-                const nextVal = !prev;
-                if (nextVal) setIsOpenCover(true);
-                return nextVal;
-              });
-            }}
             onPreorder={handlePreorder}
             preorderedName={preorderedName}
           />
