@@ -53,6 +53,21 @@ export default function Notepad3DViewer({
   activeIndexRef.current = activeIndex;
   const touchStartRef = useRef({ x: 0, y: 0, time: 0 });
 
+  // Responsive state for positioning controls under active render
+  const [isDesktop, setIsDesktop] = useState(
+    () => typeof window !== 'undefined' && window.innerWidth >= 1024
+  );
+
+  useEffect(() => {
+    const handleResize = () => {
+      setIsDesktop(window.innerWidth >= 1024);
+    };
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
+
+  const controlsXPercent = activeIndex === 0 && isDesktop ? 67 : 50;
+
   const toggleWritingMode = (nextVal) => {
     const val = typeof nextVal === 'boolean' ? nextVal : !isWritingMode;
     if (controlledOnToggleWritingMode) {
@@ -274,8 +289,20 @@ export default function Notepad3DViewer({
       const delta = Math.min(clock.getDelta(), 0.08); // Clamped delta prevents stutter/leaps
       const elapsedTime = clock.getElapsedTime();
 
-      // Framerate-independent carousel horizontal positioning
-      const targetGroupX = -activeIndexRef.current * SPACING;
+      // Framerate-independent carousel horizontal positioning:
+      // When at index 0 on desktop, offset targetGroupX so the first render sits at ~67% screen width,
+      // completely to the right of the welcome text without any overlap.
+      // When user scrolls between renders (activeIndex > 0), renders smoothly slide into center focus.
+      const containerW = container.clientWidth;
+      const isLargeScreen = containerW >= 1024;
+      const aspect = containerW / Math.max(container.clientHeight, 1);
+      const visibleWorldWidth = 5.045 * aspect;
+      const firstRenderOffset = isLargeScreen ? 0.17 * visibleWorldWidth : 0;
+
+      const targetGroupX =
+        -activeIndexRef.current * SPACING +
+        (activeIndexRef.current === 0 ? firstRenderOffset : 0);
+
       notepadsGroup.position.x = THREE.MathUtils.damp(
         notepadsGroup.position.x,
         targetGroupX,
@@ -404,7 +431,7 @@ export default function Notepad3DViewer({
         onCloseWriting={() => toggleWritingMode(false)}
       />
 
-      {/* Top-Right 3D Controls */}
+      {/* Top-Right 3D Controls & Dynamic Bottom Actions */}
       <ViewerControls
         isWritingMode={isWritingMode}
         onToggleWritingMode={() => toggleWritingMode()}
@@ -415,21 +442,19 @@ export default function Notepad3DViewer({
         onResetView={() => {
           targetRotationRef.current = isWritingMode ? { x: 0.0, y: 0.0 } : { x: 0.08, y: 0.0 };
         }}
+        controlsXPercent={controlsXPercent}
       />
 
-      {/* Carousel Chevron Navigation */}
-      <button
-        onClick={() => onSelectIndex(Math.max(0, activeIndex - 1))}
-        disabled={activeIndex === 0}
-        aria-label="Previous notepad"
-        className={`absolute left-3 sm:left-8 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full border border-[#1c1c1a]/15 bg-white/60 hover:bg-white text-[#1c1c1a] flex items-center justify-center transition-all z-20 ${
-          activeIndex === 0
-            ? 'opacity-20 cursor-not-allowed'
-            : 'hover:scale-105 active:scale-95 shadow-sm'
-        }`}
-      >
-        <ChevronLeft className="w-5 h-5 stroke-[1.5]" />
-      </button>
+      {/* Carousel Chevron Navigation: hide Left arrow on index 0 to avoid cluttering welcome text */}
+      {activeIndex > 0 && (
+        <button
+          onClick={() => onSelectIndex(Math.max(0, activeIndex - 1))}
+          aria-label="Previous notepad"
+          className="absolute left-3 sm:left-8 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full border border-[#1c1c1a]/15 bg-white/60 hover:bg-white text-[#1c1c1a] flex items-center justify-center transition-all z-20 hover:scale-105 active:scale-95 shadow-sm"
+        >
+          <ChevronLeft className="w-5 h-5 stroke-[1.5]" />
+        </button>
+      )}
 
       <button
         onClick={() => onSelectIndex(Math.min(NOTEPADS.length - 1, activeIndex + 1))}

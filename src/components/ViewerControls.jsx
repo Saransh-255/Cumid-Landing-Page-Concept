@@ -14,6 +14,7 @@ export default function ViewerControls({
   autoRotate,
   onToggleAutoRotate,
   onResetView,
+  controlsXPercent = 50,
 }) {
   return (
     <>
@@ -42,8 +43,15 @@ export default function ViewerControls({
         </button>
       </div>
 
-      {/* Bottom-Middle Primary Actions: Take a note & Flip Open */}
-      <div className="absolute bottom-5 sm:bottom-6 left-1/2 -translate-x-1/2 flex items-center gap-2.5 z-20">
+      {/* Primary Actions: Take a note & Flip Open */}
+      <div
+        style={{
+          left: `${controlsXPercent}%`,
+          transform: 'translateX(-50%)',
+          transition: 'left 0.45s cubic-bezier(0.16, 1, 0.3, 1)',
+        }}
+        className="absolute bottom-5 sm:bottom-6 flex items-center gap-2.5 z-20"
+      >
         {/* Take a note button: ONLY visible when notepad is open */}
         {isOpenCover && (
           <button

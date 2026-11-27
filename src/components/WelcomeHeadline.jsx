@@ -12,12 +12,12 @@ const WelcomeHeadline = memo(function WelcomeHeadline({ hasEntered, onEnter }) {
   return (
     <div
       style={{
-        left: 'clamp(20px, 3.5vw, 48px)',
+        left: 'clamp(24px, 4vw, 56px)',
         top: '40vh',
         transform: 'translateY(-50%)',
         zIndex: hasEntered ? 0 : 20,
       }}
-      className={`absolute select-none w-full px-6 flex flex-col items-start max-w-sm sm:max-w-md md:max-w-lg lg:max-w-xl ${
+      className={`absolute select-none flex flex-col items-start ${
         hasEntered ? 'pointer-events-none' : 'pointer-events-auto'
       }`}
     >
@@ -25,11 +25,11 @@ const WelcomeHeadline = memo(function WelcomeHeadline({ hasEntered, onEnter }) {
         POCKET DIARIES BY CUMID
       </p>
 
-      <h1 className="text-5xl sm:text-6xl md:text-7xl lg:text-[5.25rem] font-sans font-bold tracking-[-0.04em] text-[#000000] leading-[0.94] whitespace-nowrap">
+      <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-[4.75rem] font-sans font-bold tracking-[-0.04em] text-[#000000] leading-[0.94] whitespace-nowrap">
         Small diaries.
       </h1>
 
-      <h2 className="font-editorial-italic font-medium text-5xl sm:text-6xl md:text-7xl lg:text-[5.25rem] text-[#3c2b55] leading-[1.02] mt-1 tracking-[-0.015em] whitespace-nowrap">
+      <h2 className="font-editorial-italic font-medium text-4xl sm:text-5xl md:text-6xl lg:text-[4.75rem] text-[#3c2b55] leading-[1.02] mt-1 tracking-[-0.015em] whitespace-nowrap">
         A little more you.
       </h2>
 
@@ -41,7 +41,7 @@ const WelcomeHeadline = memo(function WelcomeHeadline({ hasEntered, onEnter }) {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -10, scale: 0.95 }}
             transition={{ duration: 0.25, ease: 'easeOut' }}
-            className="absolute top-full left-6 mt-8 sm:mt-10"
+            className="absolute top-full left-0 mt-8 sm:mt-10"
           >
             <button
               onClick={onEnter}
