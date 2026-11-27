@@ -392,7 +392,7 @@ export default function Notepad3DViewer({
   };
 
   return (
-    <div className="relative w-full h-full select-none transform-gpu">
+    <div className="relative w-full h-full select-none transform-gpu z-10">
       <div ref={containerRef} className="w-full h-full" />
 
       {/* 0.5mm Pen Floating Dock */}
