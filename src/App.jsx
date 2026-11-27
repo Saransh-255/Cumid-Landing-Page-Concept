@@ -73,14 +73,14 @@ export default function App() {
       {/* Center 3D Notepad Model (Focus of the Page) with Editorial Background Typography */}
       <main className="flex-1 w-full relative min-h-0 flex items-center justify-center overflow-hidden">
         {/* Large Editorial Headline behind 3D render (Middle-Left) */}
-        <div className="absolute left-6 sm:left-12 md:left-16 lg:left-20 xl:left-28 top-[44%] -translate-y-1/2 z-0 pointer-events-none select-none max-w-lg sm:max-w-xl lg:max-w-2xl pr-4">
-          <p className="text-[11px] sm:text-xs md:text-sm font-mono tracking-[0.25em] uppercase text-[#544169] font-medium mb-1.5 sm:mb-2.5">
+        <div className="absolute left-6 sm:left-10 md:left-12 lg:left-14 xl:left-20 top-[42%] -translate-y-1/2 z-0 pointer-events-none select-none max-w-sm sm:max-w-md md:max-w-lg lg:max-w-xl">
+          <p className="text-[11px] sm:text-xs md:text-sm font-mono tracking-[0.25em] uppercase text-[#544169] font-medium mb-1 sm:mb-2">
             POCKET DIARIES BY CUMID
           </p>
-          <h1 className="text-4xl sm:text-6xl md:text-7xl lg:text-[5.25rem] font-bold tracking-tight text-[#1c1c1a] leading-[1.04]">
+          <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-[4.5rem] font-bold tracking-tight text-[#1c1c1a] leading-[1.05]">
             Small diaries.
           </h1>
-          <h2 className="font-editorial italic text-4xl sm:text-6xl md:text-7xl lg:text-[5.25rem] text-[#422c59] leading-[1.08] mt-0.5 sm:mt-1">
+          <h2 className="font-editorial italic text-4xl sm:text-5xl md:text-6xl lg:text-[4.5rem] text-[#422c59] leading-[1.08] mt-0.5 sm:mt-1">
             A little more you.
           </h2>
         </div>
