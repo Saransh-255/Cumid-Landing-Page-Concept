@@ -62,7 +62,7 @@ export default function ProductInfoCard({
                 title="Write on notepad with 0.5mm pen"
               >
                 <Pen className="w-3.5 h-3.5" />
-                <span>{isWritingMode ? 'Pen Active' : 'Test 0.5mm Pen'}</span>
+                <span>{isWritingMode ? 'Pen Active' : 'Take a note'}</span>
               </button>
 
               <button

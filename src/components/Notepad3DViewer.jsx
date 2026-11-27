@@ -7,7 +7,7 @@ import { buildNotepadMesh, createSharedGeometries } from '../three/notepadFactor
 import { PEN_05MM_STROKE_WIDTH, PEN_COLORS } from '../constants/pen';
 import PenToolbar from './PenToolbar';
 import ViewerControls from './ViewerControls';
-import { ChevronLeft, ChevronRight, Sparkles } from 'lucide-react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
 export default function Notepad3DViewer({
@@ -414,7 +414,7 @@ export default function Notepad3DViewer({
         onCloseWriting={() => toggleWritingMode(false)}
       />
 
-      {/* Hint Tooltip */}
+      {/* Hint Tooltip (No spinning icon) */}
       <AnimatePresence>
         {isOpenCover && !hasWritten && !isWritingMode && (
           <motion.div
@@ -423,9 +423,8 @@ export default function Notepad3DViewer({
             exit={{ opacity: 0, y: 10 }}
             transition={{ duration: 0.2 }}
             onClick={() => toggleWritingMode(true)}
-            className="absolute bottom-6 left-1/2 -translate-x-1/2 bg-[#1c1c1a]/90 hover:bg-[#1c1c1a] text-white text-[11px] font-mono px-4 py-2 rounded-full cursor-pointer shadow-md backdrop-blur-sm flex items-center gap-2 border border-white/10 z-20 hover:scale-105 transition-all"
+            className="absolute bottom-20 left-1/2 -translate-x-1/2 bg-[#1c1c1a]/90 hover:bg-[#1c1c1a] text-white text-[11px] font-mono px-4 py-2 rounded-full cursor-pointer shadow-md backdrop-blur-sm border border-white/10 z-20 hover:scale-105 transition-all"
           >
-            <Sparkles className="w-3.5 h-3.5 text-amber-300 animate-spin" />
             <span>Click to test writing with 0.5mm pen</span>
           </motion.div>
         )}
