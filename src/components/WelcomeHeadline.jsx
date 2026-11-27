@@ -4,7 +4,9 @@ import { ArrowRight } from 'lucide-react';
 
 /**
  * Editorial Headline Component.
- * Statically placed on the middle-left with zero entering transition or movement.
+ * - Statically placed on the middle-left with zero entering transition or movement.
+ * - CTA button is positioned absolutely below the text block so its appearance/exit
+ *   never alters the container height or causes a vertical sub-pixel shift.
  */
 const WelcomeHeadline = memo(function WelcomeHeadline({ hasEntered, onEnter }) {
   return (
@@ -31,20 +33,24 @@ const WelcomeHeadline = memo(function WelcomeHeadline({ hasEntered, onEnter }) {
         A little more you.
       </h2>
 
-      {/* Welcome Primary CTA Button */}
+      {/* Welcome Primary CTA Button: positioned absolutely below text block so container height is invariant */}
       <AnimatePresence>
         {!hasEntered && (
-          <motion.button
+          <motion.div
             initial={{ opacity: 0, y: 15 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -10, scale: 0.95 }}
-            transition={{ duration: 0.3, ease: 'easeOut' }}
-            onClick={onEnter}
-            className="mt-8 sm:mt-10 px-8 py-4 rounded-full bg-[#1c1c1a] hover:bg-[#333330] text-[#f7f4ee] text-xs sm:text-sm font-mono uppercase tracking-widest flex items-center gap-3 transition-all shadow-xl hover:scale-105 active:scale-95 cursor-pointer pointer-events-auto"
+            transition={{ duration: 0.25, ease: 'easeOut' }}
+            className="absolute top-full left-6 mt-8 sm:mt-10"
           >
-            <span>Preorder your diary</span>
-            <ArrowRight className="w-4 h-4" />
-          </motion.button>
+            <button
+              onClick={onEnter}
+              className="px-8 py-4 rounded-full bg-[#1c1c1a] hover:bg-[#333330] text-[#f7f4ee] text-xs sm:text-sm font-mono uppercase tracking-widest flex items-center gap-3 transition-all shadow-xl hover:scale-105 active:scale-95 cursor-pointer pointer-events-auto"
+            >
+              <span>Preorder your diary</span>
+              <ArrowRight className="w-4 h-4" />
+            </button>
+          </motion.div>
         )}
       </AnimatePresence>
     </div>
