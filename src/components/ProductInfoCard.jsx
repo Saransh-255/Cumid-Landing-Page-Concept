@@ -16,14 +16,16 @@ export default function ProductInfoCard({
 }) {
   return (
     <div className="w-full max-w-2xl bg-white/40 border border-[#1c1c1a]/10 rounded-2xl p-4 sm:p-5 shadow-sm backdrop-blur-sm">
-      <AnimatePresence>
-        <motion.div
-          key={activeNotepad.id}
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.15, ease: 'easeOut' }}
-        >
+      <div className="grid grid-cols-1 grid-rows-1">
+        <AnimatePresence initial={false}>
+          <motion.div
+            key={activeNotepad.id}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.15, ease: 'easeOut' }}
+            className="col-start-1 row-start-1 w-full"
+          >
           {/* Header Row: Info on left, Action buttons on right */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="space-y-1 min-w-0 flex-1">
@@ -141,5 +143,6 @@ export default function ProductInfoCard({
         </motion.div>
       </AnimatePresence>
     </div>
+  </div>
   );
 }

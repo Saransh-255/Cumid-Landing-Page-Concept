@@ -6,7 +6,7 @@ const headlineVariants = {
   welcome: {
     left: '50%',
     x: '-50%',
-    top: '44%',
+    top: '44vh',
     y: '-50%',
     zIndex: 20,
     transition: {
@@ -17,7 +17,7 @@ const headlineVariants = {
   entered: {
     left: 'clamp(20px, 3.5vw, 48px)',
     x: '0%',
-    top: '42%',
+    top: '40vh',
     y: '-50%',
     zIndex: 0,
     transition: {
@@ -29,7 +29,8 @@ const headlineVariants = {
 
 /**
  * Editorial Headline Component.
- * Memoized to prevent any re-renders or animation restarts when browsing notepads or interacting with 3D canvas.
+ * - Anchored to viewport coordinates (top: 40vh) so it is 100% frozen in place when switching notepads.
+ * - Memoized to prevent any re-render when carousel state changes.
  */
 const WelcomeHeadline = memo(function WelcomeHeadline({ hasEntered, onEnter }) {
   return (
