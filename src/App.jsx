@@ -16,6 +16,24 @@ export default function App() {
 
   const activeNotepad = NOTEPADS[activeIndex];
 
+  // Helper to toggle cover and ensure writing mode is off when closed
+  const handleToggleCover = () => {
+    setIsOpenCover((prev) => {
+      const next = !prev;
+      if (!next) {
+        setIsWritingMode(false);
+      }
+      return next;
+    });
+  };
+
+  // Always toggle off "Take a note" when the notepad is in closed state
+  useEffect(() => {
+    if (!isOpenCover) {
+      setIsWritingMode(false);
+    }
+  }, [isOpenCover]);
+
   // Global keyboard shortcuts (Left/Right arrows for carousel, Spacebar to flip cover)
   useEffect(() => {
     const handleKeyDown = (e) => {
@@ -28,7 +46,7 @@ export default function App() {
         setActiveIndex((prev) => Math.max(0, prev - 1));
       } else if (e.key === ' ' || e.key === 'Spacebar') {
         e.preventDefault();
-        setIsOpenCover((prev) => !prev);
+        handleToggleCover();
       }
     };
 
@@ -58,7 +76,7 @@ export default function App() {
           activeIndex={activeIndex}
           onSelectIndex={setActiveIndex}
           isOpenCover={isOpenCover}
-          onToggleCover={() => setIsOpenCover((prev) => !prev)}
+          onToggleCover={handleToggleCover}
           autoRotate={autoRotate}
           onToggleAutoRotate={() => setAutoRotate((prev) => !prev)}
           isWritingMode={isWritingMode}

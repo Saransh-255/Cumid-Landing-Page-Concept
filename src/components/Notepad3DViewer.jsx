@@ -72,6 +72,15 @@ export default function Notepad3DViewer({
     }
   };
 
+  // Always ensure writing mode and drawing are deactivated when notepad is closed
+  useEffect(() => {
+    if (!isOpenCover) {
+      setInternalWritingMode(false);
+      isWritingOnPaperRef.current = false;
+      lastDrawPointRef.current = null;
+    }
+  }, [isOpenCover]);
+
   useEffect(() => {
     const container = containerRef.current;
     if (!container) return;
