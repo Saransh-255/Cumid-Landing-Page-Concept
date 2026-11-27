@@ -21,15 +21,15 @@ const WelcomeHeadline = memo(function WelcomeHeadline({ hasEntered, onEnter }) {
         hasEntered ? 'pointer-events-none' : 'pointer-events-auto'
       }`}
     >
-      <p className="text-[11px] sm:text-xs md:text-sm font-mono tracking-[0.25em] uppercase text-[#544169] font-medium mb-1.5 sm:mb-2.5">
+      <p className="text-xs sm:text-sm font-sans tracking-[0.2em] uppercase text-[#534a56] font-medium mb-2 whitespace-nowrap">
         POCKET DIARIES BY CUMID
       </p>
 
-      <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-[4.25rem] font-bold tracking-tight text-[#1c1c1a] leading-[1.04]">
+      <h1 className="text-5xl sm:text-6xl md:text-7xl lg:text-[5.25rem] font-sans font-bold tracking-[-0.04em] text-[#000000] leading-[0.94] whitespace-nowrap">
         Small diaries.
       </h1>
 
-      <h2 className="font-editorial italic text-4xl sm:text-5xl md:text-6xl lg:text-[4.25rem] text-[#422c59] leading-[1.07] mt-0.5 sm:mt-1.5">
+      <h2 className="font-editorial-italic font-medium text-5xl sm:text-6xl md:text-7xl lg:text-[5.25rem] text-[#3c2b55] leading-[1.02] mt-1 tracking-[-0.015em] whitespace-nowrap">
         A little more you.
       </h2>
 
