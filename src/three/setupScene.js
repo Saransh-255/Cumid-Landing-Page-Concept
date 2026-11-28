@@ -89,10 +89,16 @@ export function setupScene(container, onResize) {
   const notepadsGroup = new THREE.Group();
   scene.add(notepadsGroup);
 
+  let lastW = width;
+  let lastH = height;
+
   const handleResize = () => {
     if (!container || !renderer || !camera) return;
     const w = container.clientWidth || window.innerWidth;
     const h = container.clientHeight || window.innerHeight;
+    if (w === lastW && h === lastH) return;
+    lastW = w;
+    lastH = h;
     const asp = w / Math.max(h, 1);
     const targetZ = calculateCameraZ(asp);
 

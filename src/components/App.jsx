@@ -125,7 +125,8 @@ export default function App() {
       <Navbar hasEntered={hasEntered} onLogoClick={handleLogoClick} />
 
       {/* Main Stage: Welcome Hero & 3D Carousel Viewport */}
-      <main className="flex-1 w-full relative min-h-0 flex items-center justify-center overflow-hidden">
+      {/* Fixed bottom margin matches the collapsed drawer height, keeping 3D canvas dimensions 100% constant regardless of drawer expansion */}
+      <main className="flex-1 w-full relative min-h-0 flex items-center justify-center overflow-hidden mb-[205px] lg:mb-[145px]">
         {/*
           Smoothly Transitioning Editorial Typography:
           - Initial Welcome state: centered prominently on screen with primary "Preorder your diary" CTA button.
@@ -159,7 +160,7 @@ export default function App() {
         </motion.div>
       </main>
 
-      {/* Bottom Minimal Footer & Controls: Transitions up from below screen boundary */}
+      {/* Bottom Minimal Footer & Controls: Absolutely positioned overlay so expanding product card never resizes the 3D WebGL stage */}
       <motion.footer
         initial={false}
         animate={{
@@ -171,9 +172,9 @@ export default function App() {
         style={{
           paddingBottom: 'max(1.25rem, calc(0.75rem + env(safe-area-inset-bottom, 0px)))',
         }}
-        className="w-full px-4 sm:px-12 pt-2.5 sm:pt-4 sm:pb-5 border-t border-[#1c1c1a]/10 bg-transparent z-30"
+        className="absolute bottom-0 left-0 w-full px-4 sm:px-12 pt-2.5 sm:pt-4 bg-transparent z-30 pointer-events-none"
       >
-        <div className="max-w-7xl mx-auto flex flex-col lg:flex-row items-start lg:items-end justify-between gap-4">
+        <div className="max-w-7xl mx-auto flex flex-col lg:flex-row items-start lg:items-end justify-between gap-4 pointer-events-auto">
           {/* Modular Product Info & Preorder Card */}
           <ProductInfoCard
             activeNotepad={activeNotepad}
