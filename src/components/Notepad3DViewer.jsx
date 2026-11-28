@@ -289,14 +289,19 @@ export default function Notepad3DViewer({
       const delta = Math.min(clock.getDelta(), 0.08); // Clamped delta prevents stutter/leaps
       const elapsedTime = clock.getElapsedTime();
 
+      // Responsive camera distance damp
+      const containerW = container.clientWidth;
+      const containerH = Math.max(container.clientHeight, 1);
+      const aspect = containerW / containerH;
+      const targetCameraZ = aspect >= 1.25 ? 8.0 : 8.0 * (1.25 / Math.max(aspect, 0.45));
+      camera.position.z = THREE.MathUtils.damp(camera.position.z, targetCameraZ, 8.0, delta);
+
       // Framerate-independent carousel horizontal positioning:
       // When at index 0 on desktop, offset targetGroupX so the first render sits at ~67% screen width,
       // completely to the right of the welcome text without any overlap.
       // When user scrolls between renders (activeIndex > 0), renders smoothly slide into center focus.
-      const containerW = container.clientWidth;
       const isLargeScreen = containerW >= 1024;
-      const aspect = containerW / Math.max(container.clientHeight, 1);
-      const visibleWorldWidth = 5.045 * aspect;
+      const visibleWorldWidth = 2 * Math.tan((camera.fov * Math.PI / 180) / 2) * camera.position.z * aspect;
       const firstRenderOffset = isLargeScreen ? 0.17 * visibleWorldWidth : 0;
 
       const targetGroupX =
@@ -450,9 +455,9 @@ export default function Notepad3DViewer({
         <button
           onClick={() => onSelectIndex(Math.max(0, activeIndex - 1))}
           aria-label="Previous notepad"
-          className="absolute left-3 sm:left-8 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full border border-[#1c1c1a]/15 bg-white/60 hover:bg-white text-[#1c1c1a] flex items-center justify-center transition-all z-20 hover:scale-105 active:scale-95 shadow-sm"
+          className="absolute left-2 sm:left-8 top-1/2 -translate-y-1/2 w-9 h-9 sm:w-10 sm:h-10 rounded-full border border-[#1c1c1a]/15 bg-white/70 hover:bg-white text-[#1c1c1a] flex items-center justify-center transition-all z-20 hover:scale-105 active:scale-95 shadow-sm"
         >
-          <ChevronLeft className="w-5 h-5 stroke-[1.5]" />
+          <ChevronLeft className="w-4 h-4 sm:w-5 sm:h-5 stroke-[1.5]" />
         </button>
       )}
 
@@ -460,13 +465,13 @@ export default function Notepad3DViewer({
         onClick={() => onSelectIndex(Math.min(NOTEPADS.length - 1, activeIndex + 1))}
         disabled={activeIndex === NOTEPADS.length - 1}
         aria-label="Next notepad"
-        className={`absolute right-3 sm:right-8 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full border border-[#1c1c1a]/15 bg-white/60 hover:bg-white text-[#1c1c1a] flex items-center justify-center transition-all z-20 ${
+        className={`absolute right-2 sm:right-8 top-1/2 -translate-y-1/2 w-9 h-9 sm:w-10 sm:h-10 rounded-full border border-[#1c1c1a]/15 bg-white/70 hover:bg-white text-[#1c1c1a] flex items-center justify-center transition-all z-20 ${
           activeIndex === NOTEPADS.length - 1
             ? 'opacity-20 cursor-not-allowed'
             : 'hover:scale-105 active:scale-95 shadow-sm'
         }`}
       >
-        <ChevronRight className="w-5 h-5 stroke-[1.5]" />
+        <ChevronRight className="w-4 h-4 sm:w-5 sm:h-5 stroke-[1.5]" />
       </button>
     </div>
   );

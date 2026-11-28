@@ -4,14 +4,20 @@ import * as THREE from 'three';
  * Initializes the Three.js scene, camera, renderer, lighting rig, and floor shadow.
  * Optimized for butter-smooth 60-120fps performance across Apple Silicon & mobile devices.
  */
+export const calculateCameraZ = (aspect) => {
+  if (aspect >= 1.25) return 8.0;
+  return 8.0 * (1.25 / Math.max(aspect, 0.45));
+};
+
 export function setupScene(container) {
   const scene = new THREE.Scene();
 
   const width = container.clientWidth;
   const height = container.clientHeight;
+  const aspect = width / Math.max(height, 1);
 
-  const camera = new THREE.PerspectiveCamera(35, width / height, 0.1, 100);
-  camera.position.set(0, 0, 8.0);
+  const camera = new THREE.PerspectiveCamera(35, aspect, 0.1, 100);
+  camera.position.set(0, 0, calculateCameraZ(aspect));
 
   const renderer = new THREE.WebGLRenderer({
     antialias: true,
@@ -74,7 +80,9 @@ export function setupScene(container) {
     if (!container || !renderer || !camera) return;
     const w = container.clientWidth;
     const h = container.clientHeight;
-    camera.aspect = w / h;
+    const asp = w / Math.max(h, 1);
+    camera.aspect = asp;
+    camera.position.z = calculateCameraZ(asp);
     camera.updateProjectionMatrix();
     renderer.setSize(w, h);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));

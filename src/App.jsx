@@ -134,7 +134,7 @@ export default function App() {
           pointerEvents: hasEntered ? 'auto' : 'none',
         }}
         transition={{ duration: 0.95, ease: [0.16, 1, 0.3, 1], delay: 0.04 }}
-        className="w-full px-6 sm:px-12 py-4 sm:py-5 border-t border-[#1c1c1a]/10 bg-transparent z-30"
+        className="w-full px-4 sm:px-12 py-2.5 sm:py-5 border-t border-[#1c1c1a]/10 bg-transparent z-30"
       >
         <div className="max-w-7xl mx-auto flex flex-col lg:flex-row items-start lg:items-end justify-between gap-4">
           {/* Modular Product Info & Preorder Card */}

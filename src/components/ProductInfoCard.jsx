@@ -13,7 +13,7 @@ export default function ProductInfoCard({
   preorderedName,
 }) {
   return (
-    <div className="w-full max-w-2xl bg-white/40 border border-[#1c1c1a]/10 rounded-2xl p-4 sm:p-5 shadow-sm backdrop-blur-sm">
+    <div className="w-full max-w-2xl bg-white/40 border border-[#1c1c1a]/10 rounded-2xl p-3 sm:p-5 shadow-sm backdrop-blur-sm">
       <div className="grid grid-cols-1 grid-rows-1">
         <AnimatePresence initial={false}>
           <motion.div
@@ -25,7 +25,7 @@ export default function ProductInfoCard({
             className="col-start-1 row-start-1 w-full"
           >
           {/* Header Row: Info on left, Action buttons on right */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-4">
             <div className="space-y-1 min-w-0 flex-1">
               {/* Category Tag & Preorder Status */}
               <div className="flex items-center gap-2.5 text-xs">
