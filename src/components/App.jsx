@@ -1,9 +1,9 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
-import { NOTEPADS } from './data/notepads';
-import Navbar from './components/Navbar';
-import WelcomeHeadline from './components/WelcomeHeadline';
-import Notepad3DViewer from './components/Notepad3DViewer';
-import ProductInfoCard from './components/ProductInfoCard';
+import { NOTEPADS } from '../data/notepads';
+import Navbar from './Navbar';
+import WelcomeHeadline from './WelcomeHeadline';
+import Notepad3DViewer from './Notepad3DViewer';
+import ProductInfoCard from './ProductInfoCard';
 import confetti from 'canvas-confetti';
 import { motion } from 'framer-motion';
 

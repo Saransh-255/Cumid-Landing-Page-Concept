@@ -1,9 +1,6 @@
 /** @type {import('tailwindcss').Config} */
 export default {
-  content: [
-    "./index.html",
-    "./src/**/*.{js,ts,jsx,tsx}",
-  ],
+  content: ['./src/**/*.{astro,html,js,jsx,md,mdx,svelte,ts,tsx,vue}'],
   darkMode: 'class',
   theme: {
     extend: {
@@ -25,7 +22,7 @@ export default {
           800: '#374154',
           900: '#313847',
           950: '#1d222c',
-        }
+        },
       },
       animation: {
         'float-slow': 'float 6s ease-in-out infinite',
@@ -39,9 +36,9 @@ export default {
         pulseSubtle: {
           '0%, 100%': { opacity: 1 },
           '50%': { opacity: 0.7 },
-        }
-      }
+        },
+      },
     },
   },
   plugins: [],
-}
+};
