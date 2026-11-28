@@ -163,3 +163,52 @@ export function buildNotepadMesh(data, index, spacing, sharedTextures, sharedGeo
 
   return notepadRoot;
 }
+
+/**
+ * Disposes all shared Three.js geometries to free GPU memory.
+ */
+export function disposeSharedGeometries(geometries) {
+  if (!geometries) return;
+  geometries.paperGeo?.dispose();
+  geometries.coverGeo?.dispose();
+  geometries.ringGeo?.dispose();
+}
+
+/**
+ * Disposes all shared Three.js textures.
+ */
+export function disposeSharedTextures(textures) {
+  if (!textures) return;
+  textures.paperEdgeTex?.dispose();
+  textures.bumpTex?.dispose();
+}
+
+/**
+ * Cleanly disposes a notepad mesh hierarchy, its writable paper canvas,
+ * custom materials, and cover textures.
+ */
+export function disposeNotepadMesh(notepadRoot) {
+  if (!notepadRoot) return;
+
+  if (notepadRoot.userData?.writablePaper?.dispose) {
+    notepadRoot.userData.writablePaper.dispose();
+  }
+
+  notepadRoot.traverse((child) => {
+    if (child.isMesh || child.isInstancedMesh) {
+      if (Array.isArray(child.material)) {
+        child.material.forEach((mat) => {
+          mat.map?.dispose();
+          mat.bumpMap?.dispose();
+          mat.emissiveMap?.dispose();
+          mat.dispose();
+        });
+      } else if (child.material) {
+        child.material.map?.dispose();
+        child.material.bumpMap?.dispose();
+        child.material.emissiveMap?.dispose();
+        child.material.dispose();
+      }
+    }
+  });
+}

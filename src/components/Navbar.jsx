@@ -1,18 +1,18 @@
-import React, { useState } from 'react';
+import React, { useState, memo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Menu, X } from 'lucide-react';
 
-export default function Navbar({ hasEntered, onLogoClick }) {
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+const navLinks = [
+  { label: 'shop', href: '#shop' },
+  { label: 'collections', href: '#collections' },
+  { label: 'our story', href: '#story' },
+  { label: 'Journal', href: '#journal' },
+  { label: 'FAQs', href: '#faqs' },
+  { label: 'Careers', href: '#careers' },
+];
 
-  const navLinks = [
-    { label: 'shop', href: '#shop' },
-    { label: 'collections', href: '#collections' },
-    { label: 'our story', href: '#story' },
-    { label: 'Journal', href: '#journal' },
-    { label: 'FAQs', href: '#faqs' },
-    { label: 'Careers', href: '#careers' },
-  ];
+const Navbar = memo(function Navbar({ hasEntered, onLogoClick }) {
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   return (
     <header className="w-full px-4 sm:px-12 py-3 sm:py-4 flex items-center justify-between border-b border-[#1c1c1a]/10 bg-transparent z-30 select-none relative">
@@ -94,4 +94,6 @@ export default function Navbar({ hasEntered, onLogoClick }) {
       </AnimatePresence>
     </header>
   );
-}
+});
+
+export default Navbar;

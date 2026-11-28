@@ -117,6 +117,9 @@ export function createCoverTexture(coverImagePath, baseColor = '#8c70b0', width 
     addPaperGrain(ctx, width, height);
     texture.needsUpdate = true;
   };
+  img.onerror = () => {
+    console.warn(`Cover image failed to load: ${coverImagePath}. Using fallback base color.`);
+  };
 
   return texture;
 }
@@ -325,6 +328,16 @@ export function createWritablePaperTexture(width = 1024, height = 1024) {
     texture.needsUpdate = true;
   }
 
+  function dispose() {
+    texture.dispose();
+    baseCanvas.width = 0;
+    baseCanvas.height = 0;
+    drawingCanvas.width = 0;
+    drawingCanvas.height = 0;
+    combinedCanvas.width = 0;
+    combinedCanvas.height = 0;
+  }
+
   return {
     texture,
     baseCanvas,
@@ -334,6 +347,7 @@ export function createWritablePaperTexture(width = 1024, height = 1024) {
     drawDot,
     eraseSegment,
     clear,
+    dispose,
     getStrokeCount: () => strokeCount,
     PEN_05MM_STROKE_WIDTH,
   };

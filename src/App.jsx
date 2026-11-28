@@ -1,11 +1,10 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { NOTEPADS } from './data/notepads';
 import Navbar from './components/Navbar';
 import WelcomeHeadline from './components/WelcomeHeadline';
 import Notepad3DViewer from './components/Notepad3DViewer';
 import ProductInfoCard from './components/ProductInfoCard';
 import confetti from 'canvas-confetti';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { motion } from 'framer-motion';
 
 export default function App() {
@@ -16,31 +15,55 @@ export default function App() {
   const [isWritingMode, setIsWritingMode] = useState(false);
   const [isExpanded, setIsExpanded] = useState(false);
   const [preorderedName, setPreorderedName] = useState(null);
+  const preorderTimeoutRef = useRef(null);
 
   const activeNotepad = NOTEPADS[activeIndex];
 
-  // Memoized enter handler so WelcomeHeadline never re-renders on activeIndex change
+  // Memoized enter handler
   const handleEnter = useCallback(() => {
     setHasEntered(true);
   }, []);
 
-  // Helper to toggle cover and ensure writing mode is off when closed
-  const handleToggleCover = () => {
+  const handleLogoClick = useCallback(() => {
+    setHasEntered(false);
+  }, []);
+
+  // Helper to toggle cover and ensure writing mode is synchronized
+  const handleToggleCover = useCallback(() => {
     setIsOpenCover((prev) => {
-      const next = !prev;
-      if (!next) {
+      if (prev) {
         setIsWritingMode(false);
       }
-      return next;
+      return !prev;
     });
-  };
+  }, []);
 
-  // Always toggle off "Take a note" when the notepad is in closed state
-  useEffect(() => {
-    if (!isOpenCover) {
-      setIsWritingMode(false);
-    }
-  }, [isOpenCover]);
+  const handleToggleAutoRotate = useCallback(() => {
+    setAutoRotate((prev) => !prev);
+  }, []);
+
+  const handleToggleWritingMode = useCallback((val) => {
+    setIsWritingMode((prev) => {
+      const nextVal = typeof val === 'boolean' ? val : !prev;
+      if (nextVal) {
+        setIsOpenCover(true);
+      }
+      return nextVal;
+    });
+  }, []);
+
+  const handleToggleExpand = useCallback(() => {
+    setIsExpanded((prev) => !prev);
+  }, []);
+
+  const handleSelectIndex = useCallback((newIndex) => {
+    setActiveIndex((prev) => {
+      if (prev !== newIndex) {
+        setIsOpenCover(false);
+      }
+      return newIndex;
+    });
+  }, []);
 
   // Global keyboard shortcuts (Left/Right arrows for carousel, Spacebar to flip cover, Enter to start)
   useEffect(() => {
@@ -57,9 +80,9 @@ export default function App() {
       }
 
       if (e.key === 'ArrowRight') {
-        setActiveIndex((prev) => Math.min(NOTEPADS.length - 1, prev + 1));
+        handleSelectIndex(Math.min(NOTEPADS.length - 1, activeIndex + 1));
       } else if (e.key === 'ArrowLeft') {
-        setActiveIndex((prev) => Math.max(0, prev - 1));
+        handleSelectIndex(Math.max(0, activeIndex - 1));
       } else if (e.key === ' ' || e.key === 'Spacebar') {
         e.preventDefault();
         handleToggleCover();
@@ -68,9 +91,10 @@ export default function App() {
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [hasEntered]);
+  }, [hasEntered, activeIndex, handleSelectIndex, handleToggleCover]);
 
-  const handlePreorder = () => {
+  // Clean preorder trigger with timer cleanup
+  const handlePreorder = useCallback(() => {
     confetti({
       particleCount: 70,
       spread: 60,
@@ -78,20 +102,34 @@ export default function App() {
       colors: ['#10b981', '#1c1c1a', '#f59e0b', '#ffffff'],
     });
     setPreorderedName(activeNotepad.name);
-    setTimeout(() => setPreorderedName(null), 4000);
-  };
+
+    if (preorderTimeoutRef.current) {
+      clearTimeout(preorderTimeoutRef.current);
+    }
+    preorderTimeoutRef.current = setTimeout(() => {
+      setPreorderedName(null);
+    }, 4000);
+  }, [activeNotepad.name]);
+
+  useEffect(() => {
+    return () => {
+      if (preorderTimeoutRef.current) {
+        clearTimeout(preorderTimeoutRef.current);
+      }
+    };
+  }, []);
 
   return (
     <div className="h-screen h-[100dvh] w-screen overflow-hidden bg-[#f7f4ee] text-[#1c1c1a] flex flex-col justify-between relative select-none">
       {/* Top Navbar: Brand logo & name always visible, nav links slide in when entered */}
-      <Navbar hasEntered={hasEntered} onLogoClick={() => setHasEntered(false)} />
+      <Navbar hasEntered={hasEntered} onLogoClick={handleLogoClick} />
 
       {/* Main Stage: Welcome Hero & 3D Carousel Viewport */}
       <main className="flex-1 w-full relative min-h-0 flex items-center justify-center overflow-hidden">
         {/*
           Smoothly Transitioning Editorial Typography:
           - Initial Welcome state: centered prominently on screen with primary "Preorder your diary" CTA button.
-          - Entered 3D Carousel state: glides smoothly to middle-left behind the 3D renders.
+          - Entered 3D Carousel state: sits smoothly at middle-left without overlapping 3D renders.
           - Wrapped in React.memo and isolated from activeIndex, so it is 100% frozen once entered.
         */}
         <WelcomeHeadline hasEntered={hasEntered} onEnter={handleEnter} />
@@ -110,17 +148,13 @@ export default function App() {
         >
           <Notepad3DViewer
             activeIndex={activeIndex}
-            onSelectIndex={setActiveIndex}
+            onSelectIndex={handleSelectIndex}
             isOpenCover={isOpenCover}
             onToggleCover={handleToggleCover}
             autoRotate={autoRotate}
-            onToggleAutoRotate={() => setAutoRotate((prev) => !prev)}
+            onToggleAutoRotate={handleToggleAutoRotate}
             isWritingMode={isWritingMode}
-            onToggleWritingMode={(val) => {
-              const nextVal = typeof val === 'boolean' ? val : !isWritingMode;
-              setIsWritingMode(nextVal);
-              if (nextVal) setIsOpenCover(true);
-            }}
+            onToggleWritingMode={handleToggleWritingMode}
           />
         </motion.div>
       </main>
@@ -144,7 +178,7 @@ export default function App() {
           <ProductInfoCard
             activeNotepad={activeNotepad}
             isExpanded={isExpanded}
-            onToggleExpand={() => setIsExpanded((prev) => !prev)}
+            onToggleExpand={handleToggleExpand}
             onPreorder={handlePreorder}
             preorderedName={preorderedName}
           />
@@ -158,7 +192,7 @@ export default function App() {
               {NOTEPADS.map((pad, idx) => (
                 <button
                   key={pad.id}
-                  onClick={() => setActiveIndex(idx)}
+                  onClick={() => handleSelectIndex(idx)}
                   className={`transition-all duration-300 rounded-full ${
                     idx === activeIndex
                       ? 'w-7 h-2 bg-[#1c1c1a]'

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { memo } from 'react';
 import { Pen, Eraser, Trash2, Check } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { PEN_COLORS } from '../constants/pen';
@@ -6,7 +6,7 @@ import { PEN_COLORS } from '../constants/pen';
 /**
  * Floating dock for the 0.5mm pen tools: color swatches, eraser, clear, done.
  */
-export default function PenToolbar({
+const PenToolbar = memo(function PenToolbar({
   isWritingMode,
   penColor,
   onSelectColor,
@@ -88,4 +88,6 @@ export default function PenToolbar({
       )}
     </AnimatePresence>
   );
-}
+});
+
+export default PenToolbar;

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { memo } from 'react';
 import { Pen, BookOpen, RotateCw, RotateCcw } from 'lucide-react';
 
 /**
@@ -6,7 +6,7 @@ import { Pen, BookOpen, RotateCw, RotateCcw } from 'lucide-react';
  * - Top-right: 360° Auto-Rotate & Reset Angle
  * - Bottom-middle: Primary "Take a note" and "Flip Open" actions
  */
-export default function ViewerControls({
+const ViewerControls = memo(function ViewerControls({
   isWritingMode,
   onToggleWritingMode,
   isOpenCover,
@@ -86,4 +86,6 @@ export default function ViewerControls({
       </div>
     </>
   );
-}
+});
+
+export default ViewerControls;

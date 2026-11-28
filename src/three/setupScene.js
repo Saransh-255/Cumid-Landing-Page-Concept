@@ -1,19 +1,32 @@
 import * as THREE from 'three';
 
 /**
- * Initializes the Three.js scene, camera, renderer, lighting rig, and floor shadow.
- * Optimized for butter-smooth 60-120fps performance across Apple Silicon & mobile devices.
+ * Calculates responsive camera distance (Z) based on viewport aspect ratio.
+ * Desktop landscape view: 8.0 units.
+ * Portrait mobile view: scales smoothly up to ~14.0 units to prevent notebook clipping.
  */
 export const calculateCameraZ = (aspect) => {
   if (aspect >= 1.25) return 8.0;
   return 8.0 * (1.25 / Math.max(aspect, 0.45));
 };
 
-export function setupScene(container) {
+/**
+ * Calculates visible world width at a given camera distance and vertical FOV.
+ */
+export const calculateVisibleWorldWidth = (fov, cameraZ, aspect) => {
+  const fovRad = (fov * Math.PI) / 180;
+  return 2 * Math.tan(fovRad / 2) * cameraZ * aspect;
+};
+
+/**
+ * Initializes the Three.js scene, camera, renderer, lighting rig, and floor shadow.
+ * Optimized for butter-smooth 60-120fps performance across Apple Silicon & mobile devices.
+ */
+export function setupScene(container, onResize) {
   const scene = new THREE.Scene();
 
-  const width = container.clientWidth;
-  const height = container.clientHeight;
+  const width = container.clientWidth || window.innerWidth;
+  const height = container.clientHeight || window.innerHeight;
   const aspect = width / Math.max(height, 1);
 
   const camera = new THREE.PerspectiveCamera(35, aspect, 0.1, 100);
@@ -30,7 +43,7 @@ export function setupScene(container) {
   // Cap at 1.5 to maintain retina crispness while saving ~44% fragment shader workload vs 2.0+
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFShadowMap; // Clean, high-performance filtered shadows
+  renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.05;
 
@@ -78,23 +91,54 @@ export function setupScene(container) {
 
   const handleResize = () => {
     if (!container || !renderer || !camera) return;
-    const w = container.clientWidth;
-    const h = container.clientHeight;
+    const w = container.clientWidth || window.innerWidth;
+    const h = container.clientHeight || window.innerHeight;
     const asp = w / Math.max(h, 1);
+    const targetZ = calculateCameraZ(asp);
+
     camera.aspect = asp;
-    camera.position.z = calculateCameraZ(asp);
     camera.updateProjectionMatrix();
     renderer.setSize(w, h);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+
+    if (onResize) {
+      const visibleWidth = calculateVisibleWorldWidth(camera.fov, targetZ, asp);
+      onResize({
+        width: w,
+        height: h,
+        aspect: asp,
+        targetCameraZ: targetZ,
+        visibleWorldWidth: visibleWidth,
+        isDesktop: w >= 1024,
+      });
+    }
   };
 
-  window.addEventListener('resize', handleResize);
+  // Robust resizing using ResizeObserver if available, with window resize fallback
+  let resizeObserver = null;
+  if (typeof ResizeObserver !== 'undefined') {
+    resizeObserver = new ResizeObserver(handleResize);
+    resizeObserver.observe(container);
+  } else {
+    window.addEventListener('resize', handleResize);
+  }
+
+  // Initial trigger to populate layout metrics
+  handleResize();
 
   const dispose = () => {
-    window.removeEventListener('resize', handleResize);
+    if (resizeObserver) {
+      resizeObserver.disconnect();
+    } else {
+      window.removeEventListener('resize', handleResize);
+    }
+
     if (renderer.domElement && renderer.domElement.parentNode) {
       renderer.domElement.parentNode.removeChild(renderer.domElement);
     }
+
+    floorGeo.dispose();
+    floorMat.dispose();
     renderer.dispose();
   };
 
@@ -104,5 +148,6 @@ export function setupScene(container) {
     renderer,
     notepadsGroup,
     dispose,
+    handleResize,
   };
 }
