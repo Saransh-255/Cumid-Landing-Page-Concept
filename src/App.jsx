@@ -82,7 +82,7 @@ export default function App() {
   };
 
   return (
-    <div className="h-screen w-screen overflow-hidden bg-[#f7f4ee] text-[#1c1c1a] flex flex-col justify-between relative select-none">
+    <div className="h-screen h-[100dvh] w-screen overflow-hidden bg-[#f7f4ee] text-[#1c1c1a] flex flex-col justify-between relative select-none">
       {/* Top Navbar: Brand logo & name always visible, nav links slide in when entered */}
       <Navbar hasEntered={hasEntered} onLogoClick={() => setHasEntered(false)} />
 
@@ -134,7 +134,10 @@ export default function App() {
           pointerEvents: hasEntered ? 'auto' : 'none',
         }}
         transition={{ duration: 0.95, ease: [0.16, 1, 0.3, 1], delay: 0.04 }}
-        className="w-full px-4 sm:px-12 py-2.5 sm:py-5 border-t border-[#1c1c1a]/10 bg-transparent z-30"
+        style={{
+          paddingBottom: 'max(1.25rem, calc(0.75rem + env(safe-area-inset-bottom, 0px)))',
+        }}
+        className="w-full px-4 sm:px-12 pt-2.5 sm:pt-4 sm:pb-5 border-t border-[#1c1c1a]/10 bg-transparent z-30"
       >
         <div className="max-w-7xl mx-auto flex flex-col lg:flex-row items-start lg:items-end justify-between gap-4">
           {/* Modular Product Info & Preorder Card */}
